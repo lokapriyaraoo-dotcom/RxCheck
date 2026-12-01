@@ -6,37 +6,42 @@ RxCheck is an Android prototype that helps organise text from a prescription for
 
 ## What the current app does
 
-- Capture a prescription photo or select up to five images. The scanner can show the selected image during the scan flow; the original image is not carried into the manual review form or saved as prescription history.
+- Capture a prescription photo or select up to five images. Images are processed locally for OCR and are not sent to an RxCheck server.
 - Read printed text on-device with Google ML Kit Text Recognition v2 (expo-mlkit-ocr). An experimental PaddleOCR PP-OCRv5 mobile native Android path is also included for a separate handwriting attempt; it runs locally with ONNX Runtime and OpenCV.
 - Apply conservative, local pattern matching to suggest some patient fields and medicine candidates. Extraction is incomplete and unverified; the app does not guarantee that every medicine or dose is detected.
-- Let the user correct or enter patient and medicine details manually, including strength, dose, frequency and duration.
+- Let the user correct or enter patient and medicine details manually.
 - Query the public openFDA Drug Label API for individual label excerpts by medicine name. This is NOT a pairwise interaction checker.
-- Provide external medicine-name search links for prescribed medicines only. RxCheck does not confirm availability, price or suitability.
-- Do not save prescription history. Patient and medicine details are not persisted as review history. Do not enter real patient data into a prototype unless an appropriate privacy/security review has been completed.
+- Provide external medicine-name search links for prescribed medicines only.
+- Save review history locally in an SQLCipher-encrypted SQLite database. Its 256-bit random database key is stored using Android Keystore through Expo SecureStore. History is not synchronised to an RxCheck cloud account. Users can delete individual reviews or clear all history in the app.
+- Disable Android app backup and cleartext HTTP traffic in the Android app configuration.
 
-## Free OCR and privacy
+## Privacy and network data
 
-The scanner uses on-device Google ML Kit for printed text and an experimental native PaddleOCR/ONNX Runtime path for handwriting attempts. The PaddleOCR model assets are fetched at Android build time from pinned model revisions; they are packaged in the APK and inference runs on-device. NO Google Cloud Vision billing account, API key, OmniRoute account, AI gateway URL or hosted OCR service is required. The scanner code does not upload prescription images or OCR text for OCR. There is no cloud AI autofill path in the current app.
+The scanner uses on-device Google ML Kit for printed text and an experimental native PaddleOCR/ONNX Runtime path for handwriting attempts. The OCR flow does not upload prescription images or OCR text to an RxCheck backend. The current app has no account login, no cloud AI autofill and no RxCheck API session tokens.
 
-The medicine-label screen sends the medicine names entered by the user to the public openFDA API for label lookup. It does not send the prescription image or patient demographics to openFDA. No validated drug-interaction database is connected.
+The medicine-label screen sends medicine names entered by the user to the public openFDA API when the user requests a label lookup. It does not send the prescription image or patient demographics to openFDA. Network requests to that public service must use HTTPS. No validated drug-interaction database is connected.
 
-If an older Cloudflare Worker was deployed for RxCheck, the current app no longer uses it. Removing the legacy worker files from this repository does not delete a Worker that is already deployed in Cloudflare; delete that old Worker and remove its Google API key secret in Cloudflare/Google Cloud separately.
+If an older Cloudflare Worker was deployed for RxCheck, the current app no longer uses it. Removing legacy worker files from this repository does not delete a Worker already deployed in Cloudflare; delete that old Worker and remove its secrets separately in Cloudflare/Google Cloud.
+
+## Local data protection
+
+- SQLCipher is enabled through the expo-sqlite config plugin for the local history database.
+- A 32-byte random database key is generated using the platform crypto API and stored in SecureStore with device-only, unlocked-device accessibility.
+- The app fails closed if the stored key is malformed; it does not replace the key and accidentally strand an existing database.
+- History records are validated and size-limited before saving. SQL values are parameterized.
+- Clear-all history deletes rows, checkpoints/truncates the SQLite write-ahead log and vacuums the encrypted database.
+- Android cloud backup is disabled to reduce the chance of encrypted database/key backup mismatch or unintended health-data backup.
+- Android cleartext network traffic is disabled.
+
+These controls reduce risk but do not make a compromised, rooted or unlocked device safe. RxCheck does not currently enforce a biometric app lock, remote logout, user accounts, server-side authorization, certificate pinning or root/jailbreak detection. Do not interpret the presence of local encryption as authentication.
 
 ## OCR limitations
 
-ML Kit recognises printed text; the local parser only recognises common labelled demographics and simple row/column medicine layouts. The scanner includes a separate experimental PaddleOCR PP-OCRv5 mobile action for handwritten pages. PaddleOCR ONNX model weights are downloaded from pinned Hugging Face revisions during the Android Gradle build and SHA-256-verified before packaging; the matching recognition dictionary is fetched from the same pinned revision. The recognition model is not clinically validated for prescriptions and can miss or misread handwritten text, especially medicine names, strengths and doses. It may also mis-map dense tables, abbreviations, brand names, or unusual prescription formats. It does not understand clinical context.
-
-Every OCR field is an UNVERIFIED CANDIDATE. The user must compare each field with the original prescription before continuing. If any name, strength, dose, decimal, unit or instruction is unclear, do not guess; ask a pharmacist or prescriber.
-
-## Experimental handwriting OCR status
-
-An offline Android-native PaddleOCR PP-OCRv5 path is now integrated alongside Google ML Kit printed-text recognition. The Android build downloads pinned detection and recognition ONNX models and verifies their SHA-256 hashes; inference reads local image URIs on-device. The handwriting path remains experimental and is not clinically validated. It can fail to initialize, omit text, or misread medicine names, strengths and doses. It must never be treated as a verified prescription. Every extracted value must be checked against the original and unclear details entered manually. A successful CI build does not establish handwriting accuracy on real prescriptions.
+ML Kit recognises printed text; the local parser only recognises common labelled demographics and simple row/column medicine layouts. The scanner includes a separate experimental PaddleOCR PP-OCRv5 mobile action for handwritten pages. The recognition model is not clinically validated for prescriptions and can miss or misread handwritten text, especially medicine names, strengths and doses. Every OCR field is an UNVERIFIED CANDIDATE. Compare every field with the original prescription; if anything is unclear, do not guess.
 
 ## Interaction and label lookup limitations
 
-The app queries individual openFDA product labels for up to eight medicine names. The lookup may return no match or be unavailable/rate-limited. A matching label excerpt is not a pairwise interaction result and does not establish safety. Remaining names beyond the eight-item lookup limit are not queried and are labelled as such in the UI.
-
-The Final Report includes a link to the Drugs.com interaction checker for manual professional review; RxCheck does not query, scrape, license, or import Drugs.com results. No automated integration is configured for Drugs.com, Medscape, FDA FDALabel full-text search or Cyntegrity. The app must not imply that those sources have been queried. The Final Report includes a structured, manual pharmacokinetic ADME review section (absorption, distribution, metabolism/CYP and transporters, excretion) and a generic-substitution investigation section (ingredient, strength, form, release characteristics, manufacturer and bioequivalence/regulatory evidence). These are documentation prompts, not automated interaction or substitution engines. No validated dose-range, allergy, pregnancy, kidney/liver, duplicate-therapy or interaction engine is included.
+The app queries individual openFDA product labels for medicine names. The lookup may return no match or be unavailable/rate-limited. A matching label excerpt is not a pairwise interaction result and does not establish safety. The Final Report link to the Drugs.com interaction checker is for manual review; RxCheck does not query, scrape, license, or import its results. No automated integration is configured for Drugs.com, Medscape, FDALabel or Cyntegrity.
 
 ## Build requirements
 
@@ -51,18 +56,10 @@ Install and run checks:
     npm test
     npx expo-doctor
 
-The GitHub Actions workflow builds a standalone release APK on pushes to main that affect app, services, backend, package configuration, app configuration, brand assets, or the Android build workflow itself. APK artifacts are retained for 14 days. The workflow does not require a cloud OCR secret or endpoint.
+## Security checks
 
-## Privacy and production readiness
+Pull requests and pushes run the repository CI. A separate security workflow performs secret scanning with Gitleaks and dependency vulnerability auditing with npm audit. See [SECURITY.md](SECURITY.md) for the security model and disclosure process.
 
-- Prescription images and OCR text are handled locally by the scan flow.
-- Medicine names are sent to openFDA only when the user opens the label lookup screen.
-- No patient/prescription history is stored by the current prototype.
-- The consolidated Final Report screen can export a PDF containing prescription summary, interaction/safety notes, a professional checklist, pharmacy search links, generic-substitution review notes, recommendations and sign-off fields. PDF fields are user-entered and require professional verification.
-- Before production use, add a threat model, validated data sources, encryption and access controls for any future storage, retention/deletion controls, clinical governance, usability validation, and applicable Indian privacy/regulatory review.
+## Production readiness
 
-## Project checks
-
-    npm run typecheck
-    npm test
-    npx expo-doctor
+RxCheck is a prototype and has not undergone an independent penetration test, clinical validation, or regulatory assessment. Before production use, complete a threat model, OWASP MASVS assessment, Android APK review, dependency review, privacy notice and retention review, clinical governance, and applicable Indian privacy/regulatory review.
