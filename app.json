@@ -29,6 +29,7 @@
         }
       ],
       "./plugins/withPaddleOcrMinSdk",
+      "./plugins/withAndroidSecurityManifest",
       [
         "expo-sqlite",
         {
@@ -41,7 +42,6 @@
       "package": "com.rxcheck.app",
       "versionCode": 7,
       "allowBackup": false,
-      "usesCleartextTraffic": false,
       "permissions": [
         "CAMERA",
         "READ_MEDIA_IMAGES"
