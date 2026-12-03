@@ -66,3 +66,10 @@ The GitHub Actions workflow builds a standalone release APK on pushes to main th
     npm run typecheck
     npm test
     npx expo-doctor
+
+
+## Medicine Explorer
+
+RxCheck includes a standalone Medicine Explorer alongside its prescription-review workflow. It searches the public US FDA openFDA Drug Label API by brand name, generic name or active ingredient and displays available label sections such as ingredients, indications, mechanism of action, warnings, contraindications, adverse reactions and dosage text. This is informational only; FDA label coverage is not an Indian medicine registry, a validated interaction checker or proof of medicine suitability. A missing label result is unknown, not evidence of safety. Medicine names are sent to openFDA when a user searches; prescription images and patient details are not sent by this feature.
+
+The app identity remains **RxCheck**. Medicine Explorer is a feature within RxCheck, not a second application or a separate in-app brand.
