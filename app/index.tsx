@@ -137,7 +137,7 @@ export default function Home() {
           <FeatureCard kind="scan" title="Prescription scanner" description="Capture a prescription photo or choose images." onPress={() => router.push('/scan')} />
           <FeatureCard kind="text" title="Text recognition" description="Read printed text and try experimental handwriting OCR." onPress={() => router.push('/scan')} />
           <FeatureCard kind="lookup" title="Medicine lookup" description="Retrieve individual medicine label information." onPress={() => router.push('/interactions')} />
-          <FeatureCard kind="report" title="Final report" description="Prepare a PDF for pharmacist or prescriber review." onPress={() => router.push('/final-report')} />
+          <FeatureCard kind="report" title="Final report" description="Review medicine details and prepare a PDF for professional review." onPress={() => router.push('/manual')} />
         </View>
 
         <Pressable accessibilityRole="button" onPress={() => router.push('/scan')} style={s.primary}>
