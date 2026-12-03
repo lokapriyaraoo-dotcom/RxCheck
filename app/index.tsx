@@ -15,7 +15,7 @@ const slides = [
 type FeatureCardProps = {
   title: string;
   description: string;
-  kind: 'scan' | 'text' | 'lookup' | 'report';
+  kind: 'scan' | 'text' | 'lookup' | 'report' | 'info';
   onPress: () => void;
 };
 
@@ -42,7 +42,7 @@ function FeatureArtwork({ kind }: { kind: FeatureCardProps['kind'] }) {
       </View>
     </View>
   );
-  if (kind === 'lookup') return (
+  if (kind === 'lookup' || kind === 'info') return (
     <View style={[s.art, s.lookupArt]}>
       <View style={s.lookupPhone}>
         <View style={s.lookupHeader}><Text style={s.lookupHeaderText}>Rx</Text><Text style={s.lookupHeaderText}>LABEL LOOKUP</Text></View>
@@ -136,7 +136,8 @@ export default function Home() {
         <View style={s.grid}>
           <FeatureCard kind="scan" title="Prescription scanner" description="Capture a prescription photo or choose images." onPress={() => router.push('/scan')} />
           <FeatureCard kind="text" title="Text recognition" description="Read printed text and try experimental handwriting OCR." onPress={() => router.push('/scan')} />
-          <FeatureCard kind="lookup" title="Medicine lookup" description="Retrieve individual medicine label information." onPress={() => router.push('/interactions')} />
+          <FeatureCard kind="lookup" title="Interaction review" description="Review medicines together and see known gaps." onPress={() => router.push('/interactions')} />
+          <FeatureCard kind="info" title="Medicine Explorer" description="Investigate ingredients, uses and official label warnings." onPress={() => router.push('/medicine-explorer')} />
           <FeatureCard kind="report" title="Final report" description="Review medicine details and prepare a PDF for professional review." onPress={() => router.push('/manual')} />
         </View>
 
