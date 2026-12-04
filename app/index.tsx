@@ -111,7 +111,7 @@ export default function Home() {
         <View style={s.header}>
           <View style={s.brand}>
             <RxMark size={42} />
-            <View><Text style={s.logo}>RxCheck</Text><Text style={s.tagline}>PRESCRIPTION REVIEW ASSISTANT</Text></View>
+            <View><Text style={s.logo}>RxCheck</Text><Text style={s.tagline}>PRESCRIPTION + MEDICINE INTELLIGENCE</Text></View>
           </View>
           <View style={s.headerActions}>
             <Pressable accessibilityRole="button" accessibilityLabel="History" onPress={() => router.push('/history')} style={s.headerButton}><Text style={s.headerIcon}>◷</Text></Pressable>
