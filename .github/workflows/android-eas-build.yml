@@ -88,17 +88,39 @@ jobs:
             echo "networkTimeout=180000" >> "$wrapper_file"
           fi
 
+      - name: Configure Gradle memory for APK packaging
+        working-directory: android
+        shell: bash
+        run: |
+          set -euo pipefail
+          properties_file="gradle.properties"
+          touch "$properties_file"
+          if grep -q '^org.gradle.jvmargs=' "$properties_file"; then
+            sed -i 's|^org.gradle.jvmargs=.*|org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8|' "$properties_file"
+          else
+            echo 'org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' >> "$properties_file"
+          fi
+          if grep -q '^org.gradle.workers.max=' "$properties_file"; then
+            sed -i 's/^org.gradle.workers.max=.*/org.gradle.workers.max=1/' "$properties_file"
+          else
+            echo 'org.gradle.workers.max=1' >> "$properties_file"
+          fi
+          if grep -q '^org.gradle.parallel=' "$properties_file"; then
+            sed -i 's/^org.gradle.parallel=.*/org.gradle.parallel=false/' "$properties_file"
+          else
+            echo 'org.gradle.parallel=false' >> "$properties_file"
+          fi
+          cat "$properties_file"
+
       - name: Set up Gradle and cache dependencies
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build standalone release APK
         working-directory: android
-        env:
-          GRADLE_OPTS: -Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace --max-workers=2
+          ./gradlew assembleRelease --no-daemon --stacktrace --max-workers=1
 
       - name: Upload RxCheck standalone APK
         uses: actions/upload-artifact@v5
