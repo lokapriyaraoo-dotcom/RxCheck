@@ -4,13 +4,18 @@ RxCheck is an Android prototype that helps organise text from a prescription for
 
 > CLINICAL SAFETY: RxCheck does not diagnose, prescribe, calculate safe doses, confirm that a medicine combination is safe, recommend substitutions, or tell a user to start/stop/change treatment. OCR can misread medicine names, decimal points, units and handwriting. A missing warning is not evidence of safety. Always verify the original prescription and consult a qualified pharmacist or prescriber.
 
+## Two ways to use RxCheck
+
+- **Prescription review:** scan or select a prescription, inspect unverified OCR candidates, enter details manually, and prepare a pharmacist-review report.
+- **Medicine intelligence:** search public FDA drug-label records by brand, generic or active ingredient and inspect label sections such as uses, mechanism, warnings, contraindications and adverse reactions. This is a separate information lookup, not a personalised medical assessment.
+
 ## What the current app does
 
 - Capture a prescription photo or select up to five images. The scanner can show the selected image during the scan flow; the original image is not carried into the manual review form or saved as prescription history.
 - Read printed text on-device with Google ML Kit Text Recognition v2 (expo-mlkit-ocr). An experimental PaddleOCR PP-OCRv5 mobile native Android path is also included for a separate handwriting attempt; it runs locally with ONNX Runtime and OpenCV.
 - Apply conservative, local pattern matching to suggest some patient fields and medicine candidates. Extraction is incomplete and unverified; the app does not guarantee that every medicine or dose is detected.
 - Let the user correct or enter patient and medicine details manually, including strength, dose, frequency and duration.
-- Query the public openFDA Drug Label API for individual label excerpts by medicine name. This is NOT a pairwise interaction checker.
+- Query the public openFDA Drug Label API for individual label excerpts by medicine name in the Medicine Intelligence area and the prescription review workflow. This is NOT a pairwise interaction checker.
 - Provide external medicine-name search links for prescribed medicines only. RxCheck does not confirm availability, price or suitability.
 - Do not save prescription history. Patient and medicine details are not persisted as review history. Do not enter real patient data into a prototype unless an appropriate privacy/security review has been completed.
 
