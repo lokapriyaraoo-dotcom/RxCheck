@@ -15,7 +15,7 @@ const slides = [
 type FeatureCardProps = {
   title: string;
   description: string;
-  kind: 'scan' | 'text' | 'lookup' | 'report';
+  kind: 'scan' | 'text' | 'lookup' | 'report' | 'intelligence';
   onPress: () => void;
 };
 
@@ -42,7 +42,7 @@ function FeatureArtwork({ kind }: { kind: FeatureCardProps['kind'] }) {
       </View>
     </View>
   );
-  if (kind === 'lookup') return (
+  if (kind === 'lookup' || kind === 'intelligence') return (
     <View style={[s.art, s.lookupArt]}>
       <View style={s.lookupPhone}>
         <View style={s.lookupHeader}><Text style={s.lookupHeaderText}>Rx</Text><Text style={s.lookupHeaderText}>LABEL LOOKUP</Text></View>
@@ -122,7 +122,7 @@ export default function Home() {
         <View style={s.intro}>
           <Text style={s.eyebrow}>YOUR MEDICINE WORKSPACE</Text>
           <Text style={s.heading}>What you can do</Text>
-          <Text style={s.subheading}>Scan a prescription, review the extracted details and prepare information for a healthcare professional.</Text>
+          <Text style={s.subheading}>Use RxCheck in two ways: review prescriptions and investigate individual medicine information from public FDA labels.</Text>
         </View>
 
         {resume ? (
@@ -138,6 +138,7 @@ export default function Home() {
           <FeatureCard kind="text" title="Text recognition" description="Read printed text and try experimental handwriting OCR." onPress={() => router.push('/scan')} />
           <FeatureCard kind="lookup" title="Medicine lookup" description="Retrieve individual medicine label information." onPress={() => router.push('/interactions')} />
           <FeatureCard kind="report" title="Final report" description="Review medicine details and prepare a PDF for professional review." onPress={() => router.push('/manual')} />
+          <FeatureCard kind="intelligence" title="Medicine intelligence" description="Investigate ingredients, uses, pharmacology and official label warnings." onPress={() => router.push('/medicine-intelligence')} />
         </View>
 
         <Pressable accessibilityRole="button" onPress={() => router.push('/scan')} style={s.primary}>
