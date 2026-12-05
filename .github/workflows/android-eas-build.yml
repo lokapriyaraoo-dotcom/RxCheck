@@ -96,9 +96,9 @@ jobs:
           properties_file="gradle.properties"
           touch "$properties_file"
           if grep -q '^org.gradle.jvmargs=' "$properties_file"; then
-            sed -i 's|^org.gradle.jvmargs=.*|org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8|' "$properties_file"
+            sed -i 's|^org.gradle.jvmargs=.*|org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1.5g -Dfile.encoding=UTF-8|' "$properties_file"
           else
-            echo 'org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' >> "$properties_file"
+            echo 'org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1.5g -Dfile.encoding=UTF-8' >> "$properties_file"
           fi
           if grep -q '^org.gradle.workers.max=' "$properties_file"; then
             sed -i 's/^org.gradle.workers.max=.*/org.gradle.workers.max=1/' "$properties_file"
