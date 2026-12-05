@@ -122,7 +122,7 @@ export default function Home() {
         <View style={s.intro}>
           <Text style={s.eyebrow}>YOUR MEDICINE WORKSPACE</Text>
           <Text style={s.heading}>What you can do</Text>
-          <Text style={s.subheading}>Use RxCheck in two ways: review prescriptions and investigate individual medicine information from public FDA labels.</Text>
+          <Text style={s.subheading}>Start with the prescription scanner or explore medicine information. Unavailable tools have been removed from this screen.</Text>
         </View>
 
         {resume ? (
@@ -135,9 +135,6 @@ export default function Home() {
 
         <View style={s.grid}>
           <FeatureCard kind="scan" title="Prescription scanner" description="Capture a prescription photo or choose images." onPress={() => router.push('/scan')} />
-          <FeatureCard kind="text" title="Text recognition" description="Read printed text and try experimental handwriting OCR." onPress={() => router.push('/scan')} />
-          <FeatureCard kind="lookup" title="Medicine lookup" description="Retrieve individual medicine label information." onPress={() => router.push('/interactions')} />
-          <FeatureCard kind="report" title="Final report" description="Review medicine details and prepare a PDF for professional review." onPress={() => router.push('/manual')} />
           <FeatureCard kind="intelligence" title="Medicine intelligence" description="Investigate ingredients, uses, pharmacology and official label warnings." onPress={() => router.push('/medicine-intelligence')} />
         </View>
 
